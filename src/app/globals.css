@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ * Mood tokens. The hero sets data-mood on <html>; every colour on the
+ * page derives from these six values. Registering them with @property
+ * lets the whole page cross-fade between moods.
+ *
+ *   dark  / mid / light  the mood's own palette
+ *   deep                 dark bands + footer (white text ≥ 12:1)
+ *   ink                  accent words, links, buttons (≥ 4.5:1 on light)
+ *   glow                 accents on deep bands (≥ 4:1 on deep)
+ * ------------------------------------------------------------------ */
+@property --mood-dark { syntax: "<color>"; inherits: true; initial-value: #b76e79; }
+@property --mood-mid { syntax: "<color>"; inherits: true; initial-value: #eca8ba; }
+@property --mood-light { syntax: "<color>"; inherits: true; initial-value: #fff0f5; }
+@property --mood-deep { syntax: "<color>"; inherits: true; initial-value: #5a2433; }
+@property --mood-ink { syntax: "<color>"; inherits: true; initial-value: #a3475a; }
+@property --mood-glow { syntax: "<color>"; inherits: true; initial-value: #eca8ba; }
+
+:root {
+  /* Peony Dreams is the default mood. */
+  --mood-dark: #b76e79;
+  --mood-mid: #eca8ba;
+  --mood-light: #fff0f5;
+  --mood-deep: #5a2433;
+  --mood-ink: #a3475a;
+  --mood-glow: #eca8ba;
+}
+[data-mood="eternal-roses"] {
+  --mood-dark: #590d22;
+  --mood-mid: #a4133c;
+  --mood-light: #ffb3c1;
+  --mood-deep: #4a1020; /* Blood Moon */
+  --mood-ink: #a4133c;
+  --mood-glow: #ffb3c1;
+}
+[data-mood="tulip-symphony"] {
+  --mood-dark: #d85c55;
+  --mood-mid: #ffa98e;
+  --mood-light: #ffe5d5;
+  --mood-deep: #561c18;
+  --mood-ink: #b03d37;
+  --mood-glow: #ffa98e;
+}
+[data-mood="golden-sunshine"] {
+  --mood-dark: #c98b19;
+  --mood-mid: #f8c537;
+  --mood-light: #fff1b8;
+  --mood-deep: #3f2a05;
+  --mood-ink: #8a5a00;
+  --mood-glow: #f8c537;
+}
+[data-mood="ivory-elegance"] {
+  --mood-dark: #52634b;
+  --mood-mid: #dcddc9;
+  --mood-light: #fff9ee;
+  --mood-deep: #2c3628;
+  --mood-ink: #52634b;
+  --mood-glow: #dcddc9;
+}
+[data-mood="midnight-anemone"] {
+  --mood-dark: #141a3a;
+  --mood-mid: #4f63d8;
+  --mood-light: #e4e8f7;
+  --mood-deep: #0a0d1f;
+  --mood-ink: #3a4cb8;
+  --mood-glow: #9aabf5;
+}
+[data-mood="lavender-whisper"] {
+  --mood-dark: #493267;
+  --mood-mid: #9676ba;
+  --mood-light: #e8ddf5;
+  --mood-deep: #2e1f42;
+  --mood-ink: #6b4c92;
+  --mood-glow: #b9a0da;
+}
+
+/* Derived surfaces and text, all from the mood (contrast-checked for every mood). */
+:root {
+  --surface: color-mix(in srgb, var(--mood-light) 18%, #fff);
+  --tint: color-mix(in srgb, var(--mood-light) 55%, #fff);
+  --fg: color-mix(in srgb, var(--mood-deep) 92%, #000);
+  --fg-muted: color-mix(in srgb, var(--mood-deep) 72%, #fff);
+  --on-deep: color-mix(in srgb, var(--mood-light) 12%, #fff);
+  --on-deep-muted: color-mix(in srgb, var(--on-deep) 75%, var(--mood-deep));
+  --line: color-mix(in srgb, var(--mood-deep) 12%, transparent);
+  --vb-shadow-soft:
+    0 1px 2px color-mix(in srgb, var(--mood-deep) 6%, transparent),
+    0 18px 40px -18px color-mix(in srgb, var(--mood-deep) 28%, transparent);
+  --vb-shadow-lift:
+    0 2px 4px color-mix(in srgb, var(--mood-deep) 8%, transparent),
+    0 28px 56px -20px color-mix(in srgb, var(--mood-deep) 38%, transparent);
+
+  transition:
+    --mood-dark 1.2s ease,
+    --mood-mid 1.2s ease,
+    --mood-light 1.2s ease,
+    --mood-deep 1.2s ease,
+    --mood-ink 1.2s ease,
+    --mood-glow 1.2s ease;
+}
+
+@theme inline {
+  --color-mood-dark: var(--mood-dark);
+  --color-mood-mid: var(--mood-mid);
+  --color-mood-light: var(--mood-light);
+  --color-mood-deep: var(--mood-deep);
+  --color-mood-ink: var(--mood-ink);
+  --color-mood-glow: var(--mood-glow);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-on-deep: var(--on-deep);
+  --color-on-deep-muted: var(--on-deep-muted);
+  --color-line: var(--line);
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --shadow-soft: var(--vb-shadow-soft);
+  --shadow-lift: var(--vb-shadow-lift);
+
+  --animate-fade-in: fade-in 0.7s ease both;
+  @keyframes fade-in {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* Page width shared by every section. */
+@utility shell {
+  width: min(100% - 2.5rem, 78rem);
+  margin-inline: auto;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: var(--surface);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--mood-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  /* Focus rings stay visible on dark bands. */
+  .on-deep :focus-visible {
+    outline-color: var(--mood-glow);
+  }
+  ::selection {
+    background: var(--mood-light);
+    color: var(--mood-deep);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/*
+ * Reduced motion: mood colours swap instantly and keyframe animations are cut.
+ * Deliberately NOT a blanket `* { transition-duration }` override: every element
+ * defaults to `transition-property: all`, so that would make each element run
+ * its own transition of the inherited mood colours and leave text out of sync.
+ * Hover movement uses Tailwind's motion-safe: variant instead.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
