@@ -17,14 +17,32 @@
 @property --mood-ink { syntax: "<color>"; inherits: true; initial-value: #a3475a; }
 @property --mood-glow { syntax: "<color>"; inherits: true; initial-value: #eca8ba; }
 
-:root {
-  /* Peony Dreams is the default mood. */
+/* Full-screen hero scene: a solid colour per mood with a lighter glow behind the
+ * bouquet (white text on the dark scenes, near-black on the others).
+ * Text pairs are ≥ 4.5:1 on bg and edge. */
+@property --hero-bg { syntax: "<color>"; inherits: true; initial-value: #e9a1b5; }
+@property --hero-edge { syntax: "<color>"; inherits: true; initial-value: #d6829a; }
+@property --hero-glow { syntax: "<color>"; inherits: true; initial-value: #f4c0ce; }
+@property --hero-fg { syntax: "<color>"; inherits: true; initial-value: #33091a; }
+@property --hero-muted { syntax: "<color>"; inherits: true; initial-value: #4f1729; }
+@property --hero-accent { syntax: "<color>"; inherits: true; initial-value: #5e0f2b; }
+
+:root,
+[data-mood="peony-dreams"] {
+  /* Peony Dreams is the default mood. The attribute selector lets any
+     element (e.g. a mood swatch) carry one mood's colours. */
   --mood-dark: #b76e79;
   --mood-mid: #eca8ba;
   --mood-light: #fff0f5;
   --mood-deep: #5a2433;
   --mood-ink: #a3475a;
   --mood-glow: #eca8ba;
+  --hero-bg: #e9a1b5;
+  --hero-edge: #d6829a;
+  --hero-glow: #f4c0ce;
+  --hero-fg: #33091a;
+  --hero-muted: #4f1729;
+  --hero-accent: #5e0f2b;
 }
 [data-mood="eternal-roses"] {
   --mood-dark: #590d22;
@@ -33,14 +51,12 @@
   --mood-deep: #4a1020; /* Blood Moon */
   --mood-ink: #a4133c;
   --mood-glow: #ffb3c1;
-}
-[data-mood="tulip-symphony"] {
-  --mood-dark: #d85c55;
-  --mood-mid: #ffa98e;
-  --mood-light: #ffe5d5;
-  --mood-deep: #561c18;
-  --mood-ink: #b03d37;
-  --mood-glow: #ffa98e;
+  --hero-bg: #6b0f2a;
+  --hero-edge: #33060f;
+  --hero-glow: #9a1f40;
+  --hero-fg: #fff1f4;
+  --hero-muted: #f3c7d1;
+  --hero-accent: #ffb3c1;
 }
 [data-mood="golden-sunshine"] {
   --mood-dark: #c98b19;
@@ -49,14 +65,27 @@
   --mood-deep: #3f2a05;
   --mood-ink: #8a5a00;
   --mood-glow: #f8c537;
+  --hero-bg: #f6b60e;
+  --hero-edge: #e49a00;
+  --hero-glow: #fccc3f;
+  --hero-fg: #271800;
+  --hero-muted: #432b00;
+  --hero-accent: #5e3000;
 }
 [data-mood="ivory-elegance"] {
-  --mood-dark: #52634b;
-  --mood-mid: #dcddc9;
-  --mood-light: #fff9ee;
-  --mood-deep: #2c3628;
-  --mood-ink: #52634b;
-  --mood-glow: #dcddc9;
+  /* Fresh mint: bright like the other scenes, and white lilies stand out on it. */
+  --mood-dark: #2f7a63;
+  --mood-mid: #a8e3cf;
+  --mood-light: #e3f6ef;
+  --mood-deep: #173a30;
+  --mood-ink: #2a7560;
+  --mood-glow: #a8e3cf;
+  --hero-bg: #7fd3b9;
+  --hero-edge: #5cbf9f;
+  --hero-glow: #b2ead8;
+  --hero-fg: #062a20;
+  --hero-muted: #0f3d30;
+  --hero-accent: #0b4a37;
 }
 [data-mood="midnight-anemone"] {
   --mood-dark: #141a3a;
@@ -65,6 +94,12 @@
   --mood-deep: #0a0d1f;
   --mood-ink: #3a4cb8;
   --mood-glow: #9aabf5;
+  --hero-bg: #0d1432;
+  --hero-edge: #03050e;
+  --hero-glow: #22307a;
+  --hero-fg: #eef0fc;
+  --hero-muted: #b9c1e8;
+  --hero-accent: #9aabf5;
 }
 [data-mood="lavender-whisper"] {
   --mood-dark: #493267;
@@ -73,10 +108,33 @@
   --mood-deep: #2e1f42;
   --mood-ink: #6b4c92;
   --mood-glow: #b9a0da;
+  --hero-bg: #5b3da8;
+  --hero-edge: #352170;
+  --hero-glow: #7656c4;
+  --hero-fg: #faf6ff;
+  --hero-muted: #ddd0f7;
+  --hero-accent: #e6d9ff;
 }
 
-/* Derived surfaces and text, all from the mood (contrast-checked for every mood). */
-:root {
+/*
+ * Below the hero the site wears one brand palette, blush and wine, whatever
+ * the hero is showing (body carries .brand-blush; the hero section carries its
+ * own data-mood, so it keeps the mood's colours).
+ */
+.brand-blush {
+  --mood-dark: #b4466a;
+  --mood-mid: #f0a9bf;
+  --mood-light: #fde4ec;
+  --mood-deep: #6e1f3c;
+  --mood-ink: #9e2c55; /* ≥ 4.5:1 on the pink page and on white */
+  --mood-glow: #f4b3c8;
+}
+
+/* Derived surfaces and text, all from the mood (contrast-checked for every mood).
+   Re-declared wherever the mood tokens change, so they follow them. */
+:root,
+[data-mood],
+.brand-blush {
   --surface: color-mix(in srgb, var(--mood-light) 18%, #fff);
   --tint: color-mix(in srgb, var(--mood-light) 55%, #fff);
   --fg: color-mix(in srgb, var(--mood-deep) 92%, #000);
@@ -91,13 +149,20 @@
     0 2px 4px color-mix(in srgb, var(--mood-deep) 8%, transparent),
     0 28px 56px -20px color-mix(in srgb, var(--mood-deep) 38%, transparent);
 
-  transition:
-    --mood-dark 1.2s ease,
-    --mood-mid 1.2s ease,
-    --mood-light 1.2s ease,
-    --mood-deep 1.2s ease,
-    --mood-ink 1.2s ease,
-    --mood-glow 1.2s ease;
+  /* No transition here on purpose: animating these at the root restyles the
+     whole page every frame. The hero cross-fades its own scene layers instead;
+     everything else switches instantly while it is off-screen. */
+}
+
+/* Muted text sits on the blush page as well as on white: a touch darker. */
+.brand-blush {
+  --fg-muted: color-mix(in srgb, var(--mood-deep) 85%, #fff);
+  /* Page backdrop: the Peony scene's pink, lightened, a shade deeper at the
+     sides. Muted text and links stay ≥ 4.5:1 on its deepest point. */
+  --page-bg:
+    radial-gradient(70rem 45rem at 0% 18%, #f4c4d1 0%, transparent 70%),
+    radial-gradient(70rem 45rem at 100% 62%, #f4c4d1 0%, transparent 70%),
+    linear-gradient(180deg, #f8d4de 0%, #f6cdd8 100%);
 }
 
 @theme inline {
@@ -114,6 +179,10 @@
   --color-on-deep: var(--on-deep);
   --color-on-deep-muted: var(--on-deep-muted);
   --color-line: var(--line);
+  --color-hero-bg: var(--hero-bg);
+  --color-hero-fg: var(--hero-fg);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-accent: var(--hero-accent);
 
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
@@ -128,10 +197,28 @@
   }
 }
 
-/* Page width shared by every section. */
+/*
+ * Page frame shared by every section: full-bleed, edge to edge, with a slim
+ * gutter that scales with the screen (20px on phones → 72px on big monitors).
+ * Deliberately no max-width: the site should use the whole screen. Paragraphs
+ * keep their own max-w for readable line length; grids add columns instead.
+ */
 @utility shell {
-  width: min(100% - 2.5rem, 78rem);
+  width: 100%;
   margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+}
+
+/*
+ * Header while it floats over the hero: re-point the tokens its contents use
+ * at the hero palette, so logo, links and icons read on dark and light scenes.
+ */
+@utility hero-chrome {
+  --fg: var(--hero-fg);
+  --mood-deep: var(--hero-fg);
+  --mood-ink: var(--hero-accent);
+  --tint: color-mix(in srgb, var(--hero-fg) 10%, transparent);
+  --badge-fg: var(--hero-bg);
 }
 
 @utility no-scrollbar {
@@ -144,7 +231,7 @@
     scroll-padding-top: 6rem;
   }
   body {
-    background: var(--surface);
+    background: var(--page-bg, var(--surface));
     color: var(--fg);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -158,10 +245,28 @@
   .on-deep :focus-visible {
     outline-color: var(--mood-glow);
   }
+  .hero-scene :focus-visible {
+    outline-color: var(--hero-accent);
+  }
   ::selection {
     background: var(--mood-light);
     color: var(--mood-deep);
   }
+}
+
+/* Hero: the bouquet's slow float and the "Scroll to bloom" line. */
+@keyframes bouquet-float {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-12px) rotate(0.6deg); }
+}
+/* The current mood's line fills while autoplay waits on it. */
+@keyframes line-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes scroll-cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -169,14 +274,11 @@
 }
 
 /*
- * Reduced motion: mood colours swap instantly and keyframe animations are cut.
- * Deliberately NOT a blanket `* { transition-duration }` override: every element
- * defaults to `transition-property: all`, so that would make each element run
- * its own transition of the inherited mood colours and leave text out of sync.
- * Hover movement uses Tailwind's motion-safe: variant instead.
+ * Reduced motion: keyframe animations are cut. Gentle cross-fades stay (the
+ * hero uses motion-reduce: opacity transitions). Hover movement uses
+ * Tailwind's motion-safe: variant instead of a blanket override here.
  */
 @media (prefers-reduced-motion: reduce) {
-  :root { transition: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

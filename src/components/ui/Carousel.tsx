@@ -71,7 +71,7 @@ export function Carousel({ label, children }: CarouselProps) {
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
-              className="shrink-0 basis-[78%] snap-start sm:basis-[calc((100%-1.25rem)/2.3)] lg:basis-[calc((100%-3.75rem)/4)]"
+              className="shrink-0 basis-[78%] snap-start sm:basis-[calc((100%-1.25rem)/2.3)] lg:basis-[calc((100%-3.75rem)/4)] 2xl:basis-[calc((100%-5rem)/5)] min-[120rem]:basis-[calc((100%-6.25rem)/6)]"
             >
               {slide}
             </li>

@@ -1,7 +1,7 @@
 import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
-import { Logo } from "@/components/brand/Logo";
+import Image from "next/image";
 import { SocialIcon } from "@/components/brand/SocialIcon";
-import { NAV_LINKS, site } from "@/lib/site";
+import { FOOTER_LINKS, site } from "@/lib/site";
 
 const CARE_LINKS = [
   { label: "Delivery Info", href: "#delivery" },
@@ -18,7 +18,14 @@ export function SiteFooter() {
     <footer id="contact" className="on-deep bg-mood-deep text-on-deep">
       <div className="shell grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.4fr]">
         <div data-reveal>
-          <Logo tone="light" />
+          <Image
+            src="/images/brand/crest.webp"
+            alt="Vermillion Blooms, established 2026"
+            width={653}
+            height={452}
+            sizes="15rem"
+            className="h-auto w-60"
+          />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-on-deep-muted">
             Hand-tied bouquets for every mood, delivered fresh across {site.deliveryArea}.
           </p>
@@ -42,7 +49,7 @@ export function SiteFooter() {
             Quick Links
           </h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {NAV_LINKS.map((l) => (
+            {FOOTER_LINKS.map((l) => (
               <li key={l.href}>
                 <a href={l.href} className={linkClass}>
                   {l.label}

@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-mood={DEFAULT_MOOD} className={`${cormorant.variable} ${manrope.variable}`}>
-      <body className="min-h-dvh">
+      <body className="brand-blush min-h-dvh">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-mood-deep focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"

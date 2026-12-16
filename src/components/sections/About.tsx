@@ -6,7 +6,7 @@ export function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="shell grid items-center gap-12 py-24 md:grid-cols-2 lg:gap-20">
       {/* PLACEHOLDER photo: replace with a florist-at-work portrait (4:5). */}
-      <div data-reveal className="relative isolate aspect-[4/5] overflow-hidden rounded-[2rem] bg-tint shadow-lift">
+      <div data-reveal className="relative isolate aspect-[4/5] max-h-[46rem] w-full overflow-hidden rounded-[2rem] bg-tint shadow-lift">
         <Image
           data-zoom
           src="/images/bouquets/white-lilies.jpg"

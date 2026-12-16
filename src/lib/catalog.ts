@@ -15,7 +15,7 @@ export interface Bouquet {
 /*
  * Placeholder prices for a mid-premium Cebu City florist (Dec 2026 research):
  * local roses ≈ ₱500–1,000 a dozen at market, premium wrapped bouquets ≈ ₱1,200–3,000,
- * sunflower bouquets ≈ ₱1,200–1,500. Peonies, tulips and anemones are imported, so higher.
+ * sunflower bouquets ≈ ₱1,200–1,500. Peonies and anemones are imported, so higher.
  */
 export const BOUQUETS: Bouquet[] = [
   {
@@ -46,14 +46,6 @@ export const BOUQUETS: Bouquet[] = [
     alt: "Dozen soft pink roses with eucalyptus and a pink bow",
   },
   {
-    id: "tulip-symphony",
-    name: "Tulip Symphony",
-    moodId: "tulip-symphony",
-    detail: "10 imported coral tulips",
-    price: 2850,
-    alt: "Coral tulip bouquet",
-  },
-  {
     id: "golden-sunshine",
     name: "Golden Sunshine",
     moodId: "golden-sunshine",
@@ -63,15 +55,6 @@ export const BOUQUETS: Bouquet[] = [
     alt: "Sunflower bouquet tied with a golden ribbon",
   },
   {
-    id: "ivory-elegance",
-    name: "Ivory Elegance",
-    moodId: "ivory-elegance",
-    detail: "White lilies and greenery",
-    price: 1750,
-    image: "/images/bouquets/white-lilies.jpg",
-    alt: "White lily bouquet in ivory wrapping",
-  },
-  {
     id: "midnight-anemone",
     name: "Midnight Anemone",
     moodId: "midnight-anemone",
@@ -79,6 +62,15 @@ export const BOUQUETS: Bouquet[] = [
     price: 3250,
     image: "/images/bouquets/blue-anemone.jpg",
     alt: "Cobalt blue anemone bouquet in navy wrapping",
+  },
+  {
+    id: "ivory-elegance",
+    name: "Ivory Elegance",
+    moodId: "ivory-elegance",
+    detail: "White lilies, roses, baby's breath",
+    price: 1750,
+    image: "/images/bouquets/white-lilies.jpg",
+    alt: "White lily bouquet in ivory wrapping",
   },
   {
     id: "lavender-whisper",

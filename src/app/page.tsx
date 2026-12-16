@@ -1,7 +1,7 @@
-import { HeroStub } from "@/components/hero/HeroStub";
+import { Hero } from "@/components/hero/Hero";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { PageRoses } from "@/components/layout/PageRoses";
 import { SiteHeader } from "@/components/layout/SiteHeader";
-import { TopBar } from "@/components/layout/TopBar";
 import { RevealController } from "@/components/motion/RevealController";
 import { About } from "@/components/sections/About";
 import { BloomList } from "@/components/sections/BloomList";
@@ -18,21 +18,25 @@ import { WhyChooseUs } from "@/components/sections/WhyChooseUs";
 export default function Home() {
   return (
     <>
-      <TopBar />
       <SiteHeader />
       <main id="main">
-        <HeroStub />
-        <MoodCta />
-        <TrustStrip />
-        <PopularBouquets />
-        <PromoBanner />
-        <WhyChooseUs />
-        <Services />
-        <About />
-        <Reviews />
-        <Journal />
-        <BringBeautyHome />
-        <BloomList />
+        <Hero />
+        {/* Everything below the hero sits on the blush page, with roses at its edges. */}
+        {/* No isolate here: the roses multiply-blend into the page backdrop. */}
+        <div className="relative">
+          <PageRoses />
+          <MoodCta />
+          <TrustStrip />
+          <PopularBouquets />
+          <PromoBanner />
+          <WhyChooseUs />
+          <Services />
+          <About />
+          <Reviews />
+          <Journal />
+          <BringBeautyHome />
+          <BloomList />
+        </div>
       </main>
       <SiteFooter />
       <RevealController />

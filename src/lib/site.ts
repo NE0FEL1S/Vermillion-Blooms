@@ -21,11 +21,17 @@ export const site = {
   ] as const,
 } as const;
 
+/** Header and mobile menu. */
 export const NAV_LINKS = [
   { label: "Home", href: "#top" },
   { label: "Shop", href: "#bouquets" },
   { label: "Services", href: "#services" },
-  { label: "About", href: "#about" },
   { label: "Journal", href: "#journal" },
+] as const;
+
+/** Footer quick links: the header's plus About and Contact. */
+export const FOOTER_LINKS = [
+  ...NAV_LINKS,
+  { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ] as const;

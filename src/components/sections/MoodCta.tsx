@@ -9,12 +9,13 @@ import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 export function MoodCta() {
   const { mood } = useMood();
   return (
-    <section aria-labelledby="mood-cta-title" className="shell -mt-6 relative z-10">
+    <section id="discover" aria-labelledby="mood-cta-title" className="shell relative z-10 pt-10 md:pt-14">
       <div
         data-reveal
         className="flex flex-col items-center gap-6 rounded-[2rem] bg-white p-6 text-center shadow-soft ring-1 ring-line md:p-8 lg:flex-row lg:text-left"
       >
-        <div className="relative isolate size-24 shrink-0 overflow-hidden rounded-full bg-mood-light ring-4 ring-tint">
+        {/* The circle keeps the current mood's own colours. */}
+        <div data-mood={mood.id} className="relative isolate size-24 shrink-0 overflow-hidden rounded-full bg-mood-light ring-4 ring-tint">
           {mood.image ? (
             <Image
               key={mood.id}
@@ -33,7 +34,7 @@ export function MoodCta() {
             Found your <em className="italic text-mood-ink">mood</em>?
           </h2>
           <p className="mt-1 text-fg-muted">
-            <span className="font-semibold text-fg">{mood.name}</span> — {mood.tagline} Take it home today, or mix your own.
+            <span className="font-semibold text-fg">{mood.name}</span> — {mood.line} Take it home today, or mix your own.
           </p>
         </div>
         <div className="flex flex-wrap justify-center gap-3">

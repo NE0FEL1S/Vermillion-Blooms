@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { useCart } from "@/components/providers/CartProvider";
 import { buttonClass } from "./Button";
 
-export function AddToCartButton({ id, name }: { id: string; name: string }) {
+export function AddToCartButton({ id, name, className = "w-full max-w-[11rem]" }: { id: string; name: string; className?: string }) {
   const { add } = useCart();
   const [added, setAdded] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -22,7 +22,7 @@ export function AddToCartButton({ id, name }: { id: string; name: string }) {
         clearTimeout(timer.current);
         timer.current = setTimeout(() => setAdded(false), 1600);
       }}
-      className={buttonClass("primary", "w-full max-w-[11rem]")}
+      className={buttonClass("primary", className)}
     >
       {added ? (
         <>
