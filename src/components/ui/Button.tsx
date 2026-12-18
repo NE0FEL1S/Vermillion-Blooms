@@ -1,9 +1,10 @@
 import { ArrowRight } from "lucide-react";
 
-type Variant = "primary" | "outline" | "light" | "ghost-light";
+type Variant = "primary" | "deep" | "outline" | "light" | "ghost-light";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-mood-ink text-white hover:bg-mood-deep",
+  deep: "bg-mood-deep text-white hover:bg-mood-ink",
   outline: "border border-mood-ink text-mood-ink hover:bg-mood-ink hover:text-white",
   light: "bg-on-deep text-mood-deep hover:bg-white",
   "ghost-light": "border border-on-deep/40 text-on-deep hover:bg-on-deep/10",

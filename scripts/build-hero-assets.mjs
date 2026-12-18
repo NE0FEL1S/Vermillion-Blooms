@@ -1,6 +1,8 @@
 // Usage (from project root): node scripts/build-hero-assets.mjs
 // Reads the originals in "FLOWER PHOTOS/" (kept out of git) and writes
 // public/images/hero/* and src/lib/hero-assets.ts.
+// The Signature (landing) bouquet is cropped on purpose: it bleeds off the
+// scene's bottom-right corner, so it is only trimmed on its open sides.
 // Bouquets → trimmed WebP. Petal sheets → one downscaled WebP atlas per mood plus
 // the bounding box of every petal (connected components of the alpha channel).
 import sharp from "sharp";
@@ -14,6 +16,9 @@ const MAP = {
   "midnight-anemone": ["BLUE ANEMONE NO BG.png", "BLUE ANEMONE PETALS NO BG.png"],
   "ivory-elegance": ["WHITE LILY NO BG.png", "WHITE LILY PETAL NO BG.png"],
   "lavender-whisper": ["LAVENDER NO BG.png", "LAVENDER PETALS NO BG.png"],
+  // The Signature landing scene: our pink rose bouquet, photographed on its soft
+  // pink silk (feathered into the hero in CSS), and its rose petals.
+  signature: ["DEFAULT PHOTO WITH BACKGROUND.jpeg", "DEFAULT PETALS NO BG.png"],
 };
 const ATLAS_SCALE = 0.6;
 
@@ -49,8 +54,12 @@ function components(alpha, w, h) {
   fs.mkdirSync(OUT, { recursive: true });
   const result = {};
   for (const [id, [bq, pt]] of Object.entries(MAP)) {
-    const b = await sharp(SRC + bq).trim({ threshold: 1 }).webp({ quality: 84, alphaQuality: 90, effort: 6 })
-      .toFile(OUT + `${id}.webp`);
+    // A photo with its own background is kept whole; cut-outs are trimmed to the flowers.
+    const photo = /\.jpe?g$/i.test(bq);
+    const name = photo ? `${id}-photo` : id;
+    const b = await (photo ? sharp(SRC + bq) : sharp(SRC + bq).trim({ threshold: 1 }))
+      .webp({ quality: 84, alphaQuality: 90, effort: 6 })
+      .toFile(OUT + `${name}.webp`);
     const { data, info } = await sharp(SRC + pt).ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
     const boxes = components(data, info.width, info.height).filter((c) => c.area > 2500);
     const pad = 12; // room for the blurred copy used for near petals
@@ -62,12 +71,14 @@ function components(alpha, w, h) {
     ]);
     const size = Math.round(info.width * ATLAS_SCALE);
     const p = await sharp(SRC + pt).resize(size).webp({ quality: 82, alphaQuality: 90, effort: 6 }).toFile(OUT + `petals-${id}.webp`);
-    result[id] = { bouquet: { src: `/images/hero/${id}.webp`, width: b.width, height: b.height },
+    result[id] = { bouquet: { src: `/images/hero/${name}.webp`, width: b.width, height: b.height },
       petals: { src: `/images/hero/petals-${id}.webp`, rects } };
     console.log(id, "bouquet", b.width + "x" + b.height, (b.size / 1024).toFixed(0) + "KB", "| petals", rects.length, (p.size / 1024).toFixed(0) + "KB");
   }
+  const { signature, ...moods } = result;
+  const fmt = (o) => JSON.stringify(o, null, 2).replace(/"(\w+)":/g, "$1:").replace(/\[\s+(\d+),\s+(\d+),\s+(\d+),\s+(\d+)\s+\]/g, "[$1, $2, $3, $4]");
   const ts = `/* Generated from the FLOWER PHOTOS originals by scripts/build-hero-assets.mjs. Do not edit by hand. */
-import type { MoodId } from "./moods";
+import type { MoodId, SceneId } from "./moods";
 
 export interface HeroAsset {
   bouquet: { src: string; width: number; height: number };
@@ -75,7 +86,13 @@ export interface HeroAsset {
   petals: { src: string; rects: readonly (readonly [number, number, number, number])[] };
 }
 
-export const HERO_ASSETS: Record<MoodId, HeroAsset> = ${JSON.stringify(result, null, 2).replace(/"(\w+)":/g, "$1:").replace(/\[\s+(\d+),\s+(\d+),\s+(\d+),\s+(\d+)\s+\]/g, "[$1, $2, $3, $4]")};
+export const HERO_ASSETS: Record<MoodId, HeroAsset> = ${fmt(moods)};
+
+/** The Signature landing scene: a bouquet photo (with its silk backdrop) for the scene's bottom-right corner, and its petals. */
+export const SIGNATURE_ASSET: HeroAsset = ${fmt(signature)};
+
+/** Every hero scene's assets, Signature included (for the petal engine). */
+export const SCENE_ASSETS: Record<SceneId, HeroAsset> = { signature: SIGNATURE_ASSET, ...HERO_ASSETS };
 `;
   fs.writeFileSync("src/lib/hero-assets.ts", ts);
 })();

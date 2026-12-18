@@ -1,5 +1,5 @@
 /* Generated from the FLOWER PHOTOS originals by scripts/build-hero-assets.mjs. Do not edit by hand. */
-import type { MoodId } from "./moods";
+import type { MoodId, SceneId } from "./moods";
 
 export interface HeroAsset {
   bouquet: { src: string; width: number; height: number };
@@ -153,3 +153,31 @@ export const HERO_ASSETS: Record<MoodId, HeroAsset> = {
     }
   }
 };
+
+/** The Signature landing scene: a bouquet photo (with its silk backdrop) for the scene's bottom-right corner, and its petals. */
+export const SIGNATURE_ASSET: HeroAsset = {
+  bouquet: {
+    src: "/images/hero/signature-photo.webp",
+    width: 942,
+    height: 1056
+  },
+  petals: {
+    src: "/images/hero/petals-signature.webp",
+    rects: [
+      [288, 37, 134, 132],
+      [57, 45, 156, 150],
+      [423, 90, 143, 139],
+      [186, 126, 146, 153],
+      [305, 216, 122, 130],
+      [38, 228, 142, 142],
+      [429, 250, 144, 146],
+      [167, 303, 149, 147],
+      [265, 402, 134, 164],
+      [413, 414, 150, 151],
+      [49, 420, 143, 145]
+    ]
+  }
+};
+
+/** Every hero scene's assets, Signature included (for the petal engine). */
+export const SCENE_ASSETS: Record<SceneId, HeroAsset> = { signature: SIGNATURE_ASSET, ...HERO_ASSETS };

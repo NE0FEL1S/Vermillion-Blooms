@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShoppingCart, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useCart } from "@/components/providers/CartProvider";
+import { useMood } from "@/components/providers/MoodProvider";
 import { NAV_LINKS } from "@/lib/site";
 
 const iconButton =
@@ -11,16 +12,27 @@ const iconButton =
 
 export function SiteHeader() {
   const { count } = useCart();
-  // Over the full-screen hero the header is transparent and takes the hero's
-  // colours; past it, it turns solid.
-  const [overHero, setOverHero] = useState(true);
+  // At the very top of the hero the header is transparent and takes the hero's
+  // colours; as soon as the page scrolls it turns solid, so the nav stays
+  // readable over the bouquets sliding up beneath it. On the Signature landing
+  // scene it is solid white at all times, as in the reference.
+  const [atHeroTop, setAtHeroTop] = useState(true);
+  const { scene } = useMood();
+  const overHero = atHeroTop && scene.id !== "signature";
   const menuRef = useRef<HTMLDialogElement>(null);
-  const searchRef = useRef<HTMLDialogElement>(null);
+  // Search slides out to the left of its icon, inside the header.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (searchOpen) searchInput.current?.focus();
+  }, [searchOpen]);
 
   useEffect(() => {
     const onScroll = () => {
       const hero = document.getElementById("top");
-      setOverHero(!!hero && window.scrollY < hero.offsetHeight - 72);
+      setAtHeroTop(!!hero && window.scrollY < 24);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -31,25 +43,30 @@ export function SiteHeader() {
     };
   }, []);
 
-  // Close native dialogs if Next's <Activity> hides this route.
+  // Close the native dialog if Next's <Activity> hides this route.
   useLayoutEffect(() => {
     const menu = menuRef.current;
-    const search = searchRef.current;
-    return () => {
-      menu?.close();
-      search?.close();
-    };
+    return () => menu?.close();
   }, []);
 
   return (
     <header className="fixed inset-x-0 top-0 z-40">
       <div
+        data-header-bar
         className={`border-b transition-[background-color,box-shadow,border-color] duration-500 ${
-          overHero ? "hero-chrome border-transparent bg-transparent" : "border-line bg-surface/90 shadow-soft backdrop-blur-md"
+          overHero
+            ? "hero-chrome border-transparent bg-transparent"
+            : atHeroTop
+              ? "border-line bg-white"
+              : "border-line bg-surface/90 shadow-soft backdrop-blur-md"
         }`}
       >
         <div className="shell flex h-[4.5rem] items-center justify-between gap-5">
-          <a href="#top" aria-label="Vermillion Blooms, home" className="shrink-0 rounded-lg">
+          <a
+            href="#top"
+            aria-label="Vermillion Blooms, home"
+            className={`shrink-0 rounded-lg transition-opacity duration-200 ${searchOpen ? "max-sm:pointer-events-none max-sm:opacity-0" : ""}`}
+          >
             <Logo />
           </a>
 
@@ -70,11 +87,62 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-1">
-            <button type="button" className={iconButton} aria-label="Search" onClick={() => searchRef.current?.showModal()}>
-              <Search aria-hidden className="size-5" />
-            </button>
+            <div
+              className="relative flex items-center"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setSearchOpen(false);
+              }}
+            >
+              {/* UI only for now; results come with the shop. Own (page) colours,
+                  so it reads over every hero scene. Large screens: it opens in
+                  the row, sliding the nav links left. Phones: it slides over the logo. */}
+              <form
+                id="site-search-form"
+                role="search"
+                inert={!searchOpen}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setSearchOpen(false);
+                  document.getElementById("bouquets")?.scrollIntoView();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key !== "Escape") return;
+                  e.stopPropagation();
+                  setSearchOpen(false);
+                  searchButton.current?.focus();
+                }}
+                className={`brand-blush absolute top-1/2 right-full mr-1 w-[min(18rem,calc(100vw-10.5rem))] -translate-y-1/2 transition-[clip-path,opacity,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:static lg:translate-y-0 ${
+                  searchOpen
+                    ? "opacity-100 [clip-path:inset(0_0_0_0_round_999px)] lg:w-64"
+                    : "pointer-events-none opacity-0 [clip-path:inset(0_0_0_100%_round_999px)] lg:w-0"
+                }`}
+              >
+                <label htmlFor="site-search" className="sr-only">
+                  Search bouquets
+                </label>
+                <input
+                  ref={searchInput}
+                  id="site-search"
+                  type="search"
+                  name="q"
+                  placeholder="Roses, peonies, birthday…"
+                  className="h-11 w-full rounded-full bg-surface px-5 text-sm text-fg shadow-soft ring-1 ring-line outline-none placeholder:text-fg-muted focus-visible:ring-2 focus-visible:ring-mood-ink"
+                />
+              </form>
+              <button
+                ref={searchButton}
+                type="button"
+                className={iconButton}
+                aria-label={searchOpen ? "Close search" : "Search"}
+                aria-expanded={searchOpen}
+                aria-controls="site-search-form"
+                onClick={() => setSearchOpen((o) => !o)}
+              >
+                {searchOpen ? <X aria-hidden className="size-5" /> : <Search aria-hidden className="size-5" />}
+              </button>
+            </div>
             <a href="#cart" className={iconButton} aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
-              <ShoppingBag aria-hidden className="size-5" />
+              <ShoppingCart aria-hidden className="size-5" />
               {count > 0 && (
                 <span
                   aria-hidden
@@ -128,39 +196,6 @@ export function SiteHeader() {
         </div>
       </dialog>
 
-      {/* Search: UI only for now; results page comes with the shop. */}
-      <dialog
-        ref={searchRef}
-        aria-label="Search bouquets"
-        className="mx-auto mt-24 w-[min(36rem,92vw)] rounded-3xl bg-surface p-0 text-fg shadow-lift backdrop:bg-mood-deep/40 backdrop:backdrop-blur-sm"
-        onClick={(e) => e.target === e.currentTarget && searchRef.current?.close()}
-      >
-        <form
-          role="search"
-          className="flex items-center gap-2 p-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            searchRef.current?.close();
-            document.getElementById("bouquets")?.scrollIntoView();
-          }}
-        >
-          <label htmlFor="site-search" className="sr-only">
-            Search bouquets
-          </label>
-          <Search aria-hidden className="ml-3 size-5 shrink-0 text-fg-muted" />
-          <input
-            id="site-search"
-            type="search"
-            name="q"
-            autoFocus
-            placeholder="Roses, peonies, birthday…"
-            className="min-h-11 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-fg-muted"
-          />
-          <button type="button" className={iconButton} aria-label="Close search" onClick={() => searchRef.current?.close()}>
-            <X aria-hidden className="size-5" />
-          </button>
-        </form>
-      </dialog>
     </header>
   );
 }

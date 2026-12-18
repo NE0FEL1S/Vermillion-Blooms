@@ -35,14 +35,14 @@ export function SectionHeading({
       )}
       <h2
         id={id}
-        className={`font-display text-[2.5rem] font-medium leading-[1.05] tracking-tight text-balance sm:text-5xl ${dark ? "text-on-deep" : "text-fg"}`}
+        className={`font-display text-[2.1rem] font-medium leading-[1.05] tracking-tight text-balance sm:text-[2.6rem] ${dark ? "text-on-deep" : "text-fg"}`}
       >
         {before && <>{before} </>}
         <em className={`italic ${dark ? "text-mood-glow" : "text-mood-ink"}`}>{accent}</em>
         {after}
       </h2>
       {subtitle && (
-        <p className={`mt-3 text-base leading-relaxed ${dark ? "text-on-deep-muted" : "text-fg-muted"}`}>
+        <p className={`mt-2 text-[0.95rem] leading-relaxed ${dark ? "text-on-deep-muted" : "text-fg-muted"}`}>
           {subtitle}
         </p>
       )}

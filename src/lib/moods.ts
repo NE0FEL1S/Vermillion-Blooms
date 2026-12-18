@@ -29,8 +29,7 @@ export interface Mood {
   line: string;
   /** Editorial notes beside the bouquet. */
   notes: { bouquet: string; feeling: string; perfectFor: string };
-  /** Bouquet photo for this mood; undefined until supplied. */
-  image?: string;
+  /** Alt text for this mood's bouquet photo. */
   imageAlt: string;
 }
 
@@ -47,7 +46,6 @@ export const MOODS: Mood[] = [
       feeling: "Tenderness",
       perfectFor: "Anniversaries & sweet beginnings",
     },
-    image: "/images/bouquets/pink-peonies.jpg",
     imageAlt: "Bouquet of blush pink peonies in pale pink wrapping with a satin bow",
   },
   {
@@ -62,7 +60,6 @@ export const MOODS: Mood[] = [
       feeling: "Devotion",
       perfectFor: "Valentine's, proposals & big yeses",
     },
-    image: "/images/bouquets/red-roses.jpg",
     imageAlt: "Bouquet of deep red roses and baby's breath tied with a red satin ribbon",
   },
   {
@@ -77,7 +74,6 @@ export const MOODS: Mood[] = [
       feeling: "Joy",
       perfectFor: "Birthdays, graduations & get-well wishes",
     },
-    image: "/images/bouquets/sunflower.jpg",
     imageAlt: "Bouquet of bright sunflowers tied with a golden ribbon",
   },
   {
@@ -92,7 +88,6 @@ export const MOODS: Mood[] = [
       feeling: "Intrigue",
       perfectFor: "Date nights & the ones who stand out",
     },
-    image: "/images/bouquets/blue-anemone.jpg",
     imageAlt: "Bouquet of cobalt blue anemones in navy wrapping with a blue satin bow",
   },
   {
@@ -107,7 +102,6 @@ export const MOODS: Mood[] = [
       feeling: "Grace",
       perfectFor: "Weddings, christenings & sympathy",
     },
-    image: "/images/bouquets/white-lilies.jpg",
     imageAlt: "Bouquet of white lilies with green leaves in ivory wrapping",
   },
   {
@@ -122,9 +116,41 @@ export const MOODS: Mood[] = [
       feeling: "Calm",
       perfectFor: "Self-care, thank-yous & new homes",
     },
-    image: "/images/bouquets/lavender.jpg",
     imageAlt: "Bundle of fresh lavender in lilac wrapping with a purple ribbon",
   },
 ];
 
 export const DEFAULT_MOOD: MoodId = "peony-dreams";
+
+/*
+ * Hero scenes: the Signature landing scene first, then the six moods.
+ * First visit: the hero flips quickly through the six moods and comes to rest
+ * on Signature; after that it only changes when the visitor asks.
+ */
+export type SceneId = "signature" | MoodId;
+
+export interface SignatureScene {
+  id: "signature";
+  name: string;
+  headline: { lead: string; accent: string };
+  ghost: string;
+  line: string;
+  imageAlt: string;
+}
+
+export type Scene = SignatureScene | Mood;
+
+export const SIGNATURE: SignatureScene = {
+  id: "signature",
+  name: "Signature",
+  headline: { lead: "Let Your Feelings", accent: "Bloom" },
+  ghost: "",
+  line: "Hand-tied bouquets for every feeling you send.",
+  imageAlt: "Pink rose bouquet with baby's breath, wrapped in pink satin with a large bow",
+};
+
+export const SCENES: Scene[] = [SIGNATURE, ...MOODS];
+
+export const DEFAULT_SCENE: SceneId = "signature";
+
+export const isMood = (s: Scene): s is Mood => s.id !== "signature";

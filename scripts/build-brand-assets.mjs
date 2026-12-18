@@ -1,75 +1,71 @@
 // Usage (from project root): node scripts/build-brand-assets.mjs
-// Reads "FLOWER PHOTOS/VERMILLION BLOOMS LOGO.png" (crest on solid navy, kept out of git) and writes:
-//   public/images/brand/mark.webp   the round "V" medallion, navy disc kept, for the header
-//   public/images/brand/crest.webp  the full crest with the navy removed, for dark bands
+// Reads "FLOWER PHOTOS/Vermillion Blooms Floral Boutique Logo.png" (kept out of git):
+// wine lettering and a pink rose on blush, with a vignette that is only
+// transparency. It is flattened onto its own blush first, then written as:
+//   public/images/brand/monogram.webp   the "VB" monogram with its rose in a round
+//                                     badge with a thin wine ring, for the header
+//   public/images/brand/logo-full.webp  the whole logo on its blush, for the footer
 import sharp from "sharp";
 
-const SRC = "FLOWER PHOTOS/VERMILLION BLOOMS LOGO.png";
+const SRC = "FLOWER PHOTOS/Vermillion Blooms Floral Boutique Logo.png";
 const OUT = "public/images/brand/";
-const NAVY = [11, 6, 43];
+const BLUSH = { r: 253, g: 230, b: 230 }; // the logo's own background, #fde6e6
+const WINE = "#822d3f"; // the logo's lettering
 
-// Medallion: the gold ring's centre and outer radius, measured on the 801×637 original
-// (ring ≈ 59px radius, ~2px thick), so the ring itself becomes the badge's edge.
-const CX = 402.5;
-const CY = 218;
-const R = 61;
+const flat = await sharp(SRC).flatten({ background: BLUSH }).png().toBuffer();
+const { width: W, height: H } = await sharp(flat).metadata();
 
-const { data, info } = await sharp(SRC).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-const { width: W, height: H } = info;
-
-// --- Mark: circular crop, antialiased edge, upscaled for 2× screens.
+// --- Mark. The monogram and rose sit in x 455–1085, y 100–530 of the 1536×1024
+// original. The circle is drawn tight around them so the letters stay legible at
+// 48px; the wordmark (below y 555) and the one loose petal at the far left,
+// which the circle would cut in half, are painted over with the blush.
 {
-  const size = R * 2;
-  const out = Buffer.alloc(size * size * 4);
-  const x0 = Math.round(CX - R);
-  const y0 = Math.round(CY - R);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const sx = x0 + x;
-      const sy = y0 + y;
-      const d = Math.hypot(sx + 0.5 - CX, sy + 0.5 - CY);
-      const a = Math.max(0, Math.min(1, R - d)); // 1px soft edge
-      const i = (sy * W + sx) * 3;
-      const o = (y * size + x) * 4;
-      out[o] = data[i];
-      out[o + 1] = data[i + 1];
-      out[o + 2] = data[i + 2];
-      out[o + 3] = Math.round(a * 255);
-    }
-  }
-  const r = await sharp(out, { raw: { width: size, height: size, channels: 4 } })
-    .resize(192, 192, { kernel: "lanczos3" })
+  const CX = 765;
+  const CY = 302;
+  const R = 335;
+  const SIZE = 192;
+  const cover = Buffer.from(
+    `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+      <g fill="rgb(${BLUSH.r},${BLUSH.g},${BLUSH.b})">
+        <rect x="0" y="555" width="${W}" height="${H - 555}"/>
+        <rect x="395" y="425" width="90" height="80"/>
+      </g>
+    </svg>`,
+  );
+  const covered = await sharp(flat).composite([{ input: cover }]).png().toBuffer();
+  // Padding above, since the circle reaches past the top edge of the original.
+  // (Two steps: sharp would otherwise crop before padding.)
+  const padded = await sharp(covered).extend({ top: R, background: BLUSH }).png().toBuffer();
+  const monogram = await sharp(padded)
+    .extract({ left: CX - R, top: CY, width: R * 2, height: R * 2 })
+    .resize(SIZE, SIZE, { kernel: "lanczos3" })
+    .png()
+    .toBuffer();
+  const ring = Buffer.from(
+    `<svg width="${SIZE}" height="${SIZE}" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="${SIZE / 2}" cy="${SIZE / 2}" r="${SIZE / 2 - 5}" fill="none" stroke="${WINE}" stroke-width="3"/>
+    </svg>`,
+  );
+  const disc = Buffer.from(
+    `<svg width="${SIZE}" height="${SIZE}" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="${SIZE / 2}" cy="${SIZE / 2}" r="${SIZE / 2}" fill="#fff"/>
+    </svg>`,
+  );
+  const r = await sharp(monogram)
+    .ensureAlpha()
+    .composite([{ input: ring }, { input: disc, blend: "dest-in" }])
     .webp({ quality: 92, alphaQuality: 100 })
-    .toFile(OUT + "mark.webp");
-  console.log("mark.webp", r.width + "x" + r.height, (r.size / 1024).toFixed(1) + "KB");
+    .toFile(OUT + "monogram.webp");
+  console.log("monogram.webp", r.width + "x" + r.height, (r.size / 1024).toFixed(1) + "KB");
 }
 
-// --- Crest: key out the navy. Pixels far from navy stay solid; near-navy ones
-// fade out, with the navy removed from their colour so edges don't glow blue.
+// --- Full logo: monogram, wordmark, "Floral Boutique" and the ornament, trimmed
+// to an even blush margin.
 {
-  const crop = 3; // the original has a 1px light frame
-  const w = W - crop * 2;
-  const h = H - crop * 2;
-  const out = Buffer.alloc(w * h * 4);
-  const LOW = 28; // below this distance: background (incl. the faint grid)
-  const HIGH = 110; // above: fully solid
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = ((y + crop) * W + (x + crop)) * 3;
-      const c = [data[i], data[i + 1], data[i + 2]];
-      const d = Math.hypot(c[0] - NAVY[0], c[1] - NAVY[1], c[2] - NAVY[2]);
-      const a = Math.max(0, Math.min(1, (d - LOW) / (HIGH - LOW)));
-      const o = (y * w + x) * 4;
-      for (let k = 0; k < 3; k++) {
-        const v = a > 0 ? NAVY[k] + (c[k] - NAVY[k]) / Math.max(a, 0.35) : 0;
-        out[o + k] = Math.max(0, Math.min(255, Math.round(v)));
-      }
-      out[o + 3] = Math.round(a * 255);
-    }
-  }
-  const r = await sharp(out, { raw: { width: w, height: h, channels: 4 } })
-    .trim({ threshold: 1 })
-    .webp({ quality: 90, alphaQuality: 100 })
-    .toFile(OUT + "crest.webp");
-  console.log("crest.webp", r.width + "x" + r.height, (r.size / 1024).toFixed(1) + "KB");
+  const r = await sharp(flat)
+    .extract({ left: 170, top: 60, width: 1196, height: 870 })
+    .resize({ width: 720 })
+    .webp({ quality: 90 })
+    .toFile(OUT + "logo-full.webp");
+  console.log("logo-full.webp", r.width + "x" + r.height, (r.size / 1024).toFixed(1) + "KB");
 }

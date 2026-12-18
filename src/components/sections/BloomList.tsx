@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
-import { MessageCircleHeart } from "lucide-react";
+import { Mail } from "lucide-react";
 
 /**
- * Newsletter, adapted: the shop has no email, so updates go by SMS to a
- * mobile number, with explicit opt-in (PH Data Privacy Act).
+ * Newsletter by email. Not automated: the studio writes to the list by hand
+ * now and then. Explicit opt-in (PH Data Privacy Act).
  * TODO: persist to Supabase. Right now nothing is stored.
  */
 export function BloomList() {
@@ -13,28 +13,28 @@ export function BloomList() {
   const [joined, setJoined] = useState(false);
 
   return (
-    <section aria-labelledby={`${id}-title`} className="shell py-12">
+    <section aria-labelledby={`${id}-title`} className="shell py-6">
       <div
         data-reveal
-        className="on-deep flex flex-col gap-8 rounded-[2rem] bg-[linear-gradient(100deg,var(--mood-ink),var(--mood-deep))] p-7 text-on-deep shadow-lift md:p-10 lg:flex-row lg:items-center lg:justify-between"
+        className="on-deep relative flex flex-col gap-6 overflow-hidden rounded-[1.75rem] bg-[radial-gradient(40rem_18rem_at_100%_0%,color-mix(in_srgb,var(--mood-glow)_16%,transparent),transparent_70%),linear-gradient(100deg,var(--mood-ink),var(--mood-dark))] px-6 py-7 text-on-deep shadow-soft sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:py-8"
       >
-        <div className="flex items-start gap-5">
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-on-deep/15">
-            <MessageCircleHeart aria-hidden strokeWidth={1.5} className="size-7" />
+        <div className="flex items-center gap-5">
+          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-on-deep/15 ring-1 ring-on-deep/25">
+            <Mail aria-hidden strokeWidth={1.5} className="size-6" />
           </span>
           <div>
-            <h2 id={`${id}-title`} className="font-display text-3xl font-medium leading-tight sm:text-4xl">
-              Join our <em className="italic text-mood-glow">Bloom List</em>
+            <h2 id={`${id}-title`} className="font-display text-[1.75rem] leading-tight font-medium sm:text-3xl">
+              Join our <em className="text-mood-glow italic">Bloom List</em>
             </h2>
-            <p className="mt-1 max-w-md text-sm leading-relaxed text-on-deep-muted">
-              New moods, seasonal drops and occasion reminders, sent by text. No email needed.
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-on-deep/90">
+              Seasonal blooms and little offers, written by our florists now and then.
             </p>
           </div>
         </div>
 
         {joined ? (
-          <p role="status" className="rounded-2xl bg-on-deep/10 px-6 py-5 text-sm font-medium lg:max-w-md">
-            You&rsquo;re on the Bloom List! Watch for a text from us.
+          <p role="status" className="rounded-2xl bg-on-deep/15 px-6 py-5 text-sm font-medium lg:w-full lg:max-w-md">
+            You&rsquo;re on the Bloom List! Watch your inbox for a note from us.
           </p>
         ) : (
           <form
@@ -44,39 +44,29 @@ export function BloomList() {
               setJoined(true);
             }}
           >
-            <label htmlFor={`${id}-phone`} className="sr-only">
-              Mobile number
+            <label htmlFor={`${id}-email`} className="sr-only">
+              Email address
             </label>
-            <div className="flex items-center rounded-full bg-white p-1.5 text-fg focus-within:ring-2 focus-within:ring-mood-glow">
-              <span aria-hidden className="pl-4 pr-1 text-sm font-semibold text-fg-muted">
-                +63
-              </span>
+            <div className="flex items-center rounded-full bg-white p-1.5 text-fg shadow-[0_10px_30px_-14px_rgb(0_0_0/0.5)] focus-within:ring-2 focus-within:ring-mood-glow">
               <input
-                id={`${id}-phone`}
-                name="phone"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel-national"
+                id={`${id}-email`}
+                name="email"
+                type="email"
+                autoComplete="email"
                 required
-                pattern="0?9\d{2} ?\d{3} ?\d{4}"
-                title="A Philippine mobile number, e.g. 917 123 4567"
-                placeholder="9XX XXX XXXX"
-                aria-describedby={`${id}-hint`}
-                className="min-h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-fg-muted/70"
+                placeholder="Your email address"
+                className="min-h-11 min-w-0 flex-1 bg-transparent pl-4 pr-2 text-base outline-none placeholder:text-fg-muted/70"
               />
               <button
                 type="submit"
-                className="min-h-11 rounded-full bg-mood-deep px-6 text-sm font-semibold text-white transition-colors hover:bg-mood-ink"
+                className="min-h-11 shrink-0 rounded-full bg-mood-deep px-6 text-sm font-semibold text-white transition-colors hover:bg-mood-ink"
               >
-                Join
+                Subscribe
               </button>
             </div>
-            <p id={`${id}-hint`} className="sr-only">
-              Philippine mobile number, for example 917 123 4567.
-            </p>
-            <label className="mt-3 flex items-start gap-2.5 text-xs leading-relaxed text-on-deep-muted">
+            <label className="mt-3 flex items-start gap-2.5 pl-1 text-xs leading-relaxed text-on-deep">
               <input type="checkbox" required className="mt-0.5 size-4 shrink-0 accent-[var(--mood-glow)]" />
-              I agree to receive SMS updates from Vermillion Blooms and can opt out anytime.
+              I agree to receive emails from Vermillion Blooms and can unsubscribe anytime.
             </label>
           </form>
         )}

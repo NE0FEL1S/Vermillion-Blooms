@@ -27,6 +27,13 @@
 @property --hero-muted { syntax: "<color>"; inherits: true; initial-value: #4f1729; }
 @property --hero-accent { syntax: "<color>"; inherits: true; initial-value: #5e0f2b; }
 
+/* Mood indicator lines: white on every scene except Signature (below).
+   The Shop now pill: the scene's ink on its colour, except Signature's rose. */
+[data-mood] {
+  --hero-line: #fff;
+  --hero-cta-bg: var(--hero-fg);
+  --hero-cta-fg: var(--hero-bg);
+}
 :root,
 [data-mood="peony-dreams"] {
   /* Peony Dreams is the default mood. The attribute selector lets any
@@ -43,6 +50,27 @@
   --hero-fg: #33091a;
   --hero-muted: #4f1729;
   --hero-accent: #5e0f2b;
+}
+[data-mood="signature"] {
+  /* The landing scene, after the luxury pink reference: near-white on the
+     copy side, warming to blush behind the bouquet; deep wine text, a rose
+     accent word and a rose-wine button. Text pairs are ≥ 4.5:1 where they sit. */
+  --mood-dark: #b4466a;
+  --mood-mid: #f0a9bf;
+  --mood-light: #fde4ec;
+  --mood-deep: #6e1f3c;
+  --mood-ink: #9e2c55;
+  --mood-glow: #f4b3c8;
+  --hero-bg: #fdeef2;
+  --hero-edge: #f8d6df;
+  --hero-glow: #fffbfc;
+  --hero-fg: #481327;
+  --hero-muted: #6b2a43;
+  --hero-accent: #b5345d;
+  --hero-cta-bg: #93264c;
+  --hero-cta-fg: #fff;
+  /* Mood indicator lines: wine here, white on the six mood scenes. */
+  --hero-line: #6e1f3c;
 }
 [data-mood="eternal-roses"] {
   --mood-dark: #590d22;
@@ -157,12 +185,12 @@
 /* Muted text sits on the blush page as well as on white: a touch darker. */
 .brand-blush {
   --fg-muted: color-mix(in srgb, var(--mood-deep) 85%, #fff);
-  /* Page backdrop: the Peony scene's pink, lightened, a shade deeper at the
-     sides. Muted text and links stay ≥ 4.5:1 on its deepest point. */
+  /* Page backdrop: clean white with a faint blush, a touch warmer at the
+     sides. Muted text and links stay well above 4.5:1 everywhere on it. */
   --page-bg:
-    radial-gradient(70rem 45rem at 0% 18%, #f4c4d1 0%, transparent 70%),
-    radial-gradient(70rem 45rem at 100% 62%, #f4c4d1 0%, transparent 70%),
-    linear-gradient(180deg, #f8d4de 0%, #f6cdd8 100%);
+    radial-gradient(70rem 45rem at 0% 18%, #fdeef2 0%, transparent 70%),
+    radial-gradient(70rem 45rem at 100% 62%, #fdeef2 0%, transparent 70%),
+    linear-gradient(180deg, #fffafb 0%, #fff6f8 100%);
 }
 
 @theme inline {
@@ -204,9 +232,11 @@
  * keep their own max-w for readable line length; grids add columns instead.
  */
 @utility shell {
+  /* The side gutter, exposed so children can place things in it (carousel arrows). */
+  --gutter: clamp(1.25rem, 2vw, 2rem);
   width: 100%;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+  padding-inline: var(--gutter);
 }
 
 /*
@@ -282,5 +312,74 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* Signature hero copy on desktop: sized from the space left of the bouquet
+   (which is min(54vw, (100svh - 4.5rem) × its aspect) wide), so the words fill
+   the middle of the screen instead of leaving a gap. --sig-fs is the headline
+   size; everything else in the block scales from it. Unlayered, so it wins over
+   the mobile utility sizes on the same elements. */
+@media (min-width: 64rem) {
+  .sig-copy {
+    --sig-fs: clamp(3.75rem, calc((100vw - min(54vw, (100svh - 4.5rem) * var(--sig-r)) - 2rem) / 5.9), 12rem);
+    max-width: calc(var(--sig-fs) * 6.1);
+  }
+  .sig-copy .sig-eyebrow {
+    font-size: max(0.7rem, calc(var(--sig-fs) * 0.085));
+    gap: calc(var(--sig-fs) * 0.16);
+  }
+  .sig-copy .sig-rule {
+    width: calc(var(--sig-fs) * 0.42);
+  }
+  .sig-copy .sig-title {
+    margin-top: calc(var(--sig-fs) * 0.16);
+    font-size: var(--sig-fs);
+  }
+  .sig-copy .sig-line {
+    margin-top: calc(var(--sig-fs) * 0.24);
+    max-width: none;
+    font-size: max(1.5rem, calc(var(--sig-fs) * 0.25));
+  }
+  .sig-copy .sig-ctas {
+    margin-top: calc(var(--sig-fs) * 0.36);
+    column-gap: calc(var(--sig-fs) * 0.28);
+  }
+  .sig-copy .sig-pill {
+    min-height: max(3.5rem, calc(var(--sig-fs) * 0.42));
+    padding-inline: max(2.25rem, calc(var(--sig-fs) * 0.26));
+    font-size: max(1rem, calc(var(--sig-fs) * 0.118));
+  }
+  .sig-copy .sig-explore {
+    font-size: max(0.75rem, calc(var(--sig-fs) * 0.082));
+  }
+}
+
+/* First-visit flip-through (lib/intro.ts). Until the hero is ready on Pink
+   Peonies: show Peony's backdrop instead of the prerendered Signature one,
+   keep the header clear over it, and hide the hero's foreground; then fade
+   the foreground in. A fallback reveals it if the page's script never runs. */
+html[data-intro="pending"] #top [data-hero-bg="signature"] {
+  visibility: hidden;
+  opacity: 0;
+}
+html[data-intro="pending"] #top [data-hero-bg="peony-dreams"] {
+  visibility: visible;
+  opacity: 1;
+}
+html[data-intro="pending"] [data-header-bar] {
+  border-color: transparent;
+  background: transparent;
+}
+html[data-intro="pending"] #top .hero-fg {
+  opacity: 0;
+  animation: hero-fg-fallback 0s 5s forwards;
+}
+html[data-intro="reveal"] #top .hero-fg {
+  transition: opacity 0.8s ease;
+}
+@keyframes hero-fg-fallback {
+  to {
+    opacity: 1;
   }
 }

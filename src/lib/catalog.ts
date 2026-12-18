@@ -8,6 +8,7 @@ export interface Bouquet {
   detail: string;
   /** Price in whole pesos. PLACEHOLDER — benchmarked against Cebu florists, confirm before launch. */
   price: number;
+  /** Cut-out bouquet (transparent background). */
   image?: string;
   alt: string;
 }
@@ -24,7 +25,7 @@ export const BOUQUETS: Bouquet[] = [
     moodId: "peony-dreams",
     detail: "10 imported pink peonies",
     price: 3850,
-    image: "/images/bouquets/pink-peonies.jpg",
+    image: "/images/hero/peony-dreams.webp",
     alt: "Blush pink peony bouquet with a satin bow",
   },
   {
@@ -33,17 +34,17 @@ export const BOUQUETS: Bouquet[] = [
     moodId: "eternal-roses",
     detail: "12 red roses, baby's breath",
     price: 1950,
-    image: "/images/bouquets/red-roses.jpg",
+    image: "/images/hero/eternal-roses.webp",
     alt: "Dozen red roses with baby's breath and a red ribbon",
   },
   {
     id: "blush-rose-dozen",
     name: "Blush Rose Dozen",
     moodId: "peony-dreams",
-    detail: "12 pink roses, eucalyptus",
+    detail: "12 pink roses, baby's breath",
     price: 1850,
-    image: "/images/bouquets/pink-roses.jpg",
-    alt: "Dozen soft pink roses with eucalyptus and a pink bow",
+    image: "/images/bouquets/blush-roses.webp",
+    alt: "Dozen dusty pink roses with baby's breath and a satin bow",
   },
   {
     id: "golden-sunshine",
@@ -51,7 +52,7 @@ export const BOUQUETS: Bouquet[] = [
     moodId: "golden-sunshine",
     detail: "7 sunflowers, golden ribbon",
     price: 1450,
-    image: "/images/bouquets/sunflower.jpg",
+    image: "/images/hero/golden-sunshine.webp",
     alt: "Sunflower bouquet tied with a golden ribbon",
   },
   {
@@ -60,7 +61,7 @@ export const BOUQUETS: Bouquet[] = [
     moodId: "midnight-anemone",
     detail: "15 imported blue anemones",
     price: 3250,
-    image: "/images/bouquets/blue-anemone.jpg",
+    image: "/images/hero/midnight-anemone.webp",
     alt: "Cobalt blue anemone bouquet in navy wrapping",
   },
   {
@@ -69,7 +70,7 @@ export const BOUQUETS: Bouquet[] = [
     moodId: "ivory-elegance",
     detail: "White lilies, roses, baby's breath",
     price: 1750,
-    image: "/images/bouquets/white-lilies.jpg",
+    image: "/images/hero/ivory-elegance.webp",
     alt: "White lily bouquet in ivory wrapping",
   },
   {
@@ -78,7 +79,7 @@ export const BOUQUETS: Bouquet[] = [
     moodId: "lavender-whisper",
     detail: "Fresh lavender bundle",
     price: 1550,
-    image: "/images/bouquets/lavender.jpg",
+    image: "/images/hero/lavender-whisper.webp",
     alt: "Fresh lavender bundle in lilac wrapping",
   },
 ];

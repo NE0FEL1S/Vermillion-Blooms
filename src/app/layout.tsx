@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { CartProvider } from "@/components/providers/CartProvider";
 import { MoodProvider } from "@/components/providers/MoodProvider";
-import { DEFAULT_MOOD } from "@/lib/moods";
+import { INTRO_SCRIPT } from "@/lib/intro";
+import { DEFAULT_SCENE } from "@/lib/moods";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -32,7 +33,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-mood={DEFAULT_MOOD} className={`${cormorant.variable} ${manrope.variable}`}>
+    <html
+      lang="en"
+      data-mood={DEFAULT_SCENE}
+      className={`${cormorant.variable} ${manrope.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* First visit: open the hero on Pink Peonies before first paint (lib/intro.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      </head>
       <body className="brand-blush min-h-dvh">
         <a
           href="#main"

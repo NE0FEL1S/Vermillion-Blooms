@@ -2,64 +2,47 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-/* PLACEHOLDER posts and images. */
+/* PLACEHOLDER posts (titles only, articles to come). Photos: our own bouquet cut-outs, see scripts/build-section-assets.mjs. */
 const POSTS = [
-  {
-    tag: "Flower care",
-    title: "Keeping your bouquet fresh in Cebu heat",
-    excerpt: "Five small habits that add days to your blooms.",
-    image: "/images/bouquets/sunflower.jpg",
-    alt: "Sunflower bouquet",
-  },
-  {
-    tag: "Gifting",
-    title: "Gift by mood, not just by occasion",
-    excerpt: "A quick guide to what each flower quietly says.",
-    image: "/images/bouquets/pink-peonies.jpg",
-    alt: "Pink peony bouquet",
-  },
-  {
-    tag: "Weddings",
-    title: "Choosing flowers for a Cebuano wedding",
-    excerpt: "Season, colour and budget, explained simply.",
-    image: "/images/bouquets/white-lilies.jpg",
-    alt: "White lily bouquet",
-  },
+  { title: "Keeping your bouquet fresh in Cebu heat", image: "/images/sections/journal-bouquet-1.webp", alt: "Hand-tied bouquet of pink roses and wax flowers" },
+  { title: "Gift by mood, not just by occasion", image: "/images/sections/journal-bouquet-2.webp", alt: "Pink rose bouquet tied with twine" },
+  { title: "Choosing flowers for a Cebuano wedding", image: "/images/sections/journal-bouquet-3.webp", alt: "Soft peach and blush rose bouquet" },
+  { title: "Eighteen roses: debut flowers, reimagined", image: "/images/sections/journal-bouquet-4.webp", alt: "Pink roses and wax flowers, freshly tied" },
 ];
 
 export function Journal() {
   return (
-    <section id="journal" aria-labelledby="journal-title" className="shell py-24">
-      <SectionHeading id="journal-title" before="From Our" accent="Journal" subtitle="Flower care, gifting ideas and stories from the studio." />
-      <ul className="mt-12 grid gap-6 md:grid-cols-3">
+    <section id="journal" aria-labelledby="journal-title" className="py-14 md:py-16">
+      <SectionHeading id="journal-title" before="From Our" accent="Journal" subtitle="Flower care tips, gifting ideas and stories from the studio." />
+      {/* Four cards across, the same outer edges as the Bring Beauty Home card below; two across on phones and tablets. */}
+      <ul className="shell mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:gap-8">
         {POSTS.map((post) => (
           <li key={post.title} data-reveal>
-            <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-soft ring-1 ring-line transition-shadow duration-500 hover:shadow-lift">
-              <div className="relative isolate aspect-[3/2] overflow-hidden bg-tint">
+            <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-[#fff3f6] shadow-soft ring-1 ring-mood-mid/40 transition-shadow duration-500 hover:shadow-lift">
+              {/* The cut-out sits on a rose-pink glow, the Bring Beauty Home pinks. */}
+              <div className="relative aspect-[4/3] overflow-hidden bg-[radial-gradient(circle_at_50%_42%,#fde6ed_0%,#f6c6d2_85%)]">
                 <Image
                   src={post.image}
                   alt={post.alt}
                   fill
-                  sizes="(min-width: 768px) 30vw, 100vw"
-                  className="object-cover object-[50%_30%] mix-blend-multiply transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
+                  sizes="(min-width: 1024px) 24vw, 46vw"
+                  className="object-contain px-3 pt-2.5 pb-0.5 transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
                 />
               </div>
-              <div className="flex flex-1 flex-col p-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-mood-ink">{post.tag}</p>
-                <h3 className="mt-2 font-display text-2xl font-medium leading-snug text-fg">
+              <div className="flex flex-1 flex-col px-3.5 pt-3 pb-4 sm:px-5 sm:pt-4 sm:pb-5">
+                <h3 className="text-sm leading-snug font-semibold text-balance text-fg sm:text-base">
                   {/* Stretched link: the whole card is clickable, one tab stop. */}
                   <a href="#journal" className="after:absolute after:inset-0 focus-visible:outline-none">
                     {post.title}
                   </a>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{post.excerpt}</p>
-                <span aria-hidden className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-mood-ink">
-                  Read more
+                <span aria-hidden className="mt-auto inline-flex items-center gap-1.5 pt-3 text-xs font-semibold text-mood-ink sm:text-sm">
+                  Read More
                   <ArrowRight className="size-4 transition-transform duration-300 motion-safe:group-hover:translate-x-1" />
                 </span>
               </div>
               {/* Focus ring for the stretched link, drawn on the card. */}
-              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.75rem] ring-mood-ink group-has-[a:focus-visible]:ring-2" />
+              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[1.25rem] ring-mood-ink group-has-[a:focus-visible]:ring-2" />
             </article>
           </li>
         ))}

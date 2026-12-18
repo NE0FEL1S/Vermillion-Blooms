@@ -18,13 +18,14 @@ export function SiteFooter() {
     <footer id="contact" className="on-deep bg-mood-deep text-on-deep">
       <div className="shell grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.4fr]">
         <div data-reveal>
+          {/* The full logo keeps its own blush backdrop, as a small panel on the wine. */}
           <Image
-            src="/images/brand/crest.webp"
-            alt="Vermillion Blooms, established 2026"
-            width={653}
-            height={452}
-            sizes="15rem"
-            className="h-auto w-60"
+            src="/images/brand/logo-full.webp"
+            alt="Vermillion Blooms, floral boutique"
+            width={720}
+            height={524}
+            sizes="16rem"
+            className="h-auto w-64 rounded-2xl shadow-soft ring-1 ring-white/15"
           />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-on-deep-muted">
             Hand-tied bouquets for every mood, delivered fresh across {site.deliveryArea}.

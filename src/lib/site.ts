@@ -1,7 +1,7 @@
 /**
  * Store details in one place. Anything marked PLACEHOLDER must be confirmed
- * before launch. There is deliberately no email: customers leave a mobile
- * number and the shop texts them their order details.
+ * before launch. Orders go by phone: customers leave a mobile number and the
+ * shop texts them their order details. Email is used only for the newsletter.
  */
 export const site = {
   name: "Vermillion Blooms",
@@ -20,6 +20,9 @@ export const site = {
     { name: "TikTok", href: "https://www.tiktok.com/@arbien_" },
   ] as const,
 } as const;
+
+/** The shop page. Not built yet: links here 404 until it is. */
+export const SHOP_HREF = "/shop";
 
 /** Header and mobile menu. */
 export const NAV_LINKS = [

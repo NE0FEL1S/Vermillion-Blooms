@@ -1,5 +1,5 @@
 import type { HeroAsset } from "@/lib/hero-assets";
-import type { MoodId } from "@/lib/moods";
+import type { SceneId } from "@/lib/moods";
 
 /*
  * Canvas petals for the hero, drawn on two canvases so the bouquet can sit
@@ -55,10 +55,10 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export class PetalStorm {
   private back: CanvasRenderingContext2D;
   private front: CanvasRenderingContext2D;
-  private sheets = new Map<MoodId, Sheet>();
-  private loading = new Map<MoodId, Promise<Sheet | null>>();
+  private sheets = new Map<SceneId, Sheet>();
+  private loading = new Map<SceneId, Promise<Sheet | null>>();
   private petals: Petal[] = [];
-  private ambientMood: MoodId;
+  private ambientMood: SceneId;
   private w = 0;
   private h = 0;
   private dpr = 1;
@@ -70,8 +70,8 @@ export class PetalStorm {
   constructor(
     private backCanvas: HTMLCanvasElement,
     private frontCanvas: HTMLCanvasElement,
-    private assets: Record<MoodId, HeroAsset>,
-    mood: MoodId,
+    private assets: Record<SceneId, HeroAsset>,
+    mood: SceneId,
   ) {
     this.back = backCanvas.getContext("2d")!;
     this.front = frontCanvas.getContext("2d")!;
@@ -80,7 +80,7 @@ export class PetalStorm {
   }
 
   /** Load one mood's petal sheet (cached). Resolves null if the image fails. */
-  load(mood: MoodId): Promise<Sheet | null> {
+  load(mood: SceneId): Promise<Sheet | null> {
     const existing = this.loading.get(mood);
     if (existing) return existing;
     const promise = new Promise<Sheet | null>((resolve) => {
@@ -121,7 +121,7 @@ export class PetalStorm {
   }
 
   /** Switch the drifting petals to another mood without a storm (e.g. ?mood= on load). */
-  setAmbient(mood: MoodId) {
+  setAmbient(mood: SceneId) {
     this.ambientMood = mood;
     void this.load(mood);
   }
@@ -130,7 +130,7 @@ export class PetalStorm {
    * Sweep the next mood's petals across the screen. dir 1 = next (gust from the
    * right, like the new mood arriving), -1 = previous.
    */
-  storm(mood: MoodId, dir: 1 | -1) {
+  storm(mood: SceneId, dir: 1 | -1) {
     this.ambientMood = mood;
     // The old mood's petals get caught in the gust and leave with it.
     for (const p of this.petals) {

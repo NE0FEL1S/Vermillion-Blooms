@@ -5,14 +5,15 @@ import { BOUQUETS } from "@/lib/catalog";
 
 export function PopularBouquets() {
   return (
-    <section id="bouquets" aria-labelledby="bouquets-title" className="shell pt-24 pb-8">
+    <section id="bouquets" aria-labelledby="bouquets-title" className="pt-14 pb-4 md:pt-16">
       <SectionHeading
         id="bouquets-title"
         before="Our Popular"
         accent="Bouquets"
         subtitle="Hand-picked, hand-tied, and ready to say what words can't."
       />
-      <div data-reveal className="mt-12">
+      {/* In the shell, so the cards line up with the cards below; the arrows sit in the gutter. */}
+      <div data-reveal className="shell mt-8">
         <Carousel label="Popular bouquets">
           {BOUQUETS.map((b) => (
             <BouquetCard key={b.id} bouquet={b} />
